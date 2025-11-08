@@ -2,7 +2,7 @@ import { AppDataSource } from "../config/data-source";
 import { User } from "../models/User";
 import { UserRole } from "../models/UserRole";
 import { Role } from "../models/Role";
-import { CreateUserDto, UpdateUserDto, AssignRolesDto } from '../dtos/user.dto';
+import { CreateUserDto, UpdateUserDto, AssignRolesDto } from '../dtos';
 
 export class UserService {
   private userRepository = AppDataSource.getRepository(User);

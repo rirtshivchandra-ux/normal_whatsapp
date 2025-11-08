@@ -1,6 +1,6 @@
 import { Response } from 'express';
 import { RoleService } from '../services/role.service';
-import { CreateRoleDto, UpdateRoleDto } from '../dtos/role.dto';
+import { CreateRoleDto, UpdateRoleDto } from '../dtos';
 import { AuthRequest } from '../interfaces/common.interface';
 import { validationResult } from 'express-validator';
 

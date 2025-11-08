@@ -1,6 +1,6 @@
 import { Response } from "express";
 import { UserService } from "../services/user.service";
-import { CreateUserDto, UpdateUserDto, AssignRolesDto } from '../dtos/user.dto';
+import { CreateUserDto, UpdateUserDto, AssignRolesDto } from '../dtos';
 import { AuthRequest } from '../interfaces/common.interface';
 import { validationResult } from 'express-validator';
 

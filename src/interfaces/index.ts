@@ -1,14 +1,20 @@
-// Common interfaces
-export * from './common.interface';
-
-// Auth interfaces
+// Authentication and authorization interfaces
 export * from './auth.interface';
 
-// User interfaces
-export * from './user.interface';
+// WhatsApp service interfaces
+export * from './whatsapp.interface';
 
-// Tenant interfaces
-export * from './tenant.interface';
+// Session management interfaces
+export * from './session.interface';
 
-// Role interfaces
-export * from './role.interface';
+// SignalR real-time communication interfaces
+export * from './signalr.interface';
+
+// Monitoring and health check interfaces
+export * from './monitoring.interface';
+
+// Logging interfaces
+export * from './logging.interface';
+
+// Application bootstrap interfaces
+export * from './bootstrap.interface';

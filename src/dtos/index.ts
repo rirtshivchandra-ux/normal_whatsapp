@@ -1,14 +1,23 @@
-// Auth DTOs
+// Authentication DTOs
 export * from './auth.dto';
 
-// User DTOs
+// User management DTOs
 export * from './user.dto';
 
-// Tenant DTOs
+// Tenant management DTOs
 export * from './tenant.dto';
 
-// Role DTOs
+// Role management DTOs
 export * from './role.dto';
 
-// WhatsApp DTOs
+// WhatsApp related DTOs
 export * from './whatsapp.dto';
+
+// Campaign management DTOs
+export * from './campaign.dto';
+
+// Template management DTOs
+export * from './template.dto';
+
+// Excel import/export DTOs
+export * from './excel.dto';

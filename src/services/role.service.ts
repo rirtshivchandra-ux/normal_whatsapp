@@ -1,6 +1,6 @@
 import { AppDataSource } from '../config/data-source';
 import { Role } from '../models/Role';
-import { CreateRoleDto, UpdateRoleDto } from '../dtos/role.dto';
+import { CreateRoleDto, UpdateRoleDto } from '../dtos';
 
 export class RoleService {
   private roleRepository = AppDataSource.getRepository(Role);

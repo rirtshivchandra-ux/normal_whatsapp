@@ -1,6 +1,6 @@
 import { Response } from 'express';
 import { TenantService } from '../services/tenant.service';
-import { CreateTenantDto, UpdateTenantDto } from '../dtos/tenant.dto';
+import { CreateTenantDto, UpdateTenantDto } from '../dtos';
 import { AuthRequest } from '../interfaces/common.interface';
 import { validationResult } from 'express-validator';
 

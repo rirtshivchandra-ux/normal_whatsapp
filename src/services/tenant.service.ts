@@ -1,6 +1,6 @@
 import { AppDataSource } from '../config/data-source';
 import { Tenant } from '../models/Tenant';
-import { CreateTenantDto, UpdateTenantDto } from '../dtos/tenant.dto';
+import { CreateTenantDto, UpdateTenantDto } from '../dtos';
 
 export class TenantService {
   private tenantRepository = AppDataSource.getRepository(Tenant);

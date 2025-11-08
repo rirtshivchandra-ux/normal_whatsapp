@@ -1,10 +1,29 @@
 import { Request, Response } from "express";
 import { WhatsAppService } from "../services/WhatsAppService";
+import { connectionLogic } from "../services/connection";
 import { AppDataSource } from "../config/data-source";
 import { User } from "../models/User";
+import { 
+  CreateSessionDto, 
+  SendTextMessageDto, 
+  SendMediaMessageDto, 
+  SendInteractiveMessageDto,
+  SendLocationMessageDto,
+  SendContactMessageDto,
+  SendReactionDto,
+  SyncOptionsDto,
+  SyncHistoryDto,
+  CheckWhatsAppNumberDto,
+  GetProfilePictureDto,
+  GetBusinessProfileDto
+} from "../dtos/whatsapp.dto";
+import { validate } from "class-validator";
+import { plainToClass } from "class-transformer";
+
 
 export class WhatsAppController {
   private whatsappService: WhatsAppService;
+
 
   constructor() {
     this.whatsappService = new WhatsAppService();
@@ -212,21 +231,164 @@ export class WhatsAppController {
   async sendMedia(req: Request, res: Response): Promise<void> {
     try {
       const { userId } = req.params;
-      const { phoneNumber, media } = req.body;
-
-      if (!phoneNumber || !media) {
+      const mediaDto = plainToClass(SendMediaMessageDto, req.body);
+      
+      const errors = await validate(mediaDto);
+      if (errors.length > 0) {
         res.status(400).json({
           success: false,
-          message: "Phone number and media are required",
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
         });
         return;
       }
 
-      const result = await this.whatsappService.sendMediaMessage(userId, phoneNumber, media);
+      const result = await this.whatsappService.sendMediaMessage(userId, mediaDto.phoneNumber, mediaDto.media);
 
       res.status(200).json({
         success: true,
         message: "Media sent successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Send interactive message (buttons or list) */
+  async sendInteractive(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const interactiveDto = plainToClass(SendInteractiveMessageDto, req.body);
+      
+      const errors = await validate(interactiveDto);
+      if (errors.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
+        });
+        return;
+      }
+
+      const result = await this.whatsappService.sendInteractiveMessage(
+        userId, 
+        interactiveDto.phoneNumber, 
+        interactiveDto.interactive
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Interactive message sent successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Send location message */
+  async sendLocation(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const locationDto = plainToClass(SendLocationMessageDto, req.body);
+      
+      const errors = await validate(locationDto);
+      if (errors.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
+        });
+        return;
+      }
+
+      const result = await this.whatsappService.sendLocationMessage(
+        userId, 
+        locationDto.phoneNumber, 
+        locationDto.location
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Location sent successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Send contact message */
+  async sendContact(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const contactDto = plainToClass(SendContactMessageDto, req.body);
+      
+      const errors = await validate(contactDto);
+      if (errors.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
+        });
+        return;
+      }
+
+      const result = await this.whatsappService.sendContactMessage(
+        userId, 
+        contactDto.phoneNumber, 
+        contactDto.contact
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Contact sent successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Send reaction to message */
+  async sendReaction(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const reactionDto = plainToClass(SendReactionDto, req.body);
+      
+      const errors = await validate(reactionDto);
+      if (errors.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
+        });
+        return;
+      }
+
+      const result = await this.whatsappService.sendReaction(
+        userId, 
+        reactionDto.phoneNumber, 
+        reactionDto.messageId,
+        reactionDto.emoji
+      );
+
+      res.status(200).json({
+        success: true,
+        message: "Reaction sent successfully",
         data: result,
       });
     } catch (error: any) {
@@ -247,6 +409,282 @@ export class WhatsAppController {
         success: true,
         message: "Session disconnected successfully",
         data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Reset user's auth state (clean up corrupted session) */
+  async resetAuthState(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      
+      console.log(`🔄 Resetting auth state for user ${userId}`);
+      const result = await this.whatsappService.resetUserAuthState(userId);
+
+      if (result.success) {
+        res.status(200).json({
+          success: true,
+          message: "Auth state reset successfully. Please login again to create a new session.",
+          data: result,
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: `Failed to reset auth state: ${result.error}`,
+        });
+      }
+    } catch (error: any) {
+      console.error(`❌ Error resetting auth state:`, error);
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Sync chats */
+  async syncChats(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const syncOptions = plainToClass(SyncOptionsDto, req.query);
+      
+      const result = await this.whatsappService.syncChats(userId, {
+        limit: syncOptions.limit,
+        before: syncOptions.before ? new Date(syncOptions.before) : undefined
+      });
+
+      res.status(200).json({
+        success: true,
+        message: "Chats synced successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Sync contacts */
+  async syncContacts(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const result = await this.whatsappService.syncContacts(userId);
+
+      res.status(200).json({
+        success: true,
+        message: "Contacts synced successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Sync groups */
+  async syncGroups(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const result = await this.whatsappService.syncGroups(userId);
+
+      res.status(200).json({
+        success: true,
+        message: "Groups synced successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Sync message history */
+  async syncHistory(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const historyDto = plainToClass(SyncHistoryDto, req.body);
+      
+      const errors = await validate(historyDto);
+      if (errors.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
+        });
+        return;
+      }
+
+      const result = await this.whatsappService.syncHistory(userId, historyDto.chatId, {
+        limit: historyDto.limit,
+        before: historyDto.before
+      });
+
+      res.status(200).json({
+        success: true,
+        message: "Message history synced successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Check if phone number is on WhatsApp */
+  async checkWhatsAppNumber(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const checkDto = plainToClass(CheckWhatsAppNumberDto, req.body);
+      
+      const errors = await validate(checkDto);
+      if (errors.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
+        });
+        return;
+      }
+
+      const isOnWhatsApp = await this.whatsappService.checkWhatsAppNumber(userId, checkDto.phoneNumber);
+
+      res.status(200).json({
+        success: true,
+        message: "Phone number checked successfully",
+        data: {
+          phoneNumber: checkDto.phoneNumber,
+          isOnWhatsApp
+        },
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Get profile picture */
+  async getProfilePicture(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const profileDto = plainToClass(GetProfilePictureDto, req.body);
+      
+      const errors = await validate(profileDto);
+      if (errors.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
+        });
+        return;
+      }
+
+      const profilePicUrl = await this.whatsappService.getProfilePicture(userId, profileDto.phoneNumber);
+
+      res.status(200).json({
+        success: true,
+        message: "Profile picture retrieved successfully",
+        data: {
+          phoneNumber: profileDto.phoneNumber,
+          profilePicture: profilePicUrl
+        },
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Get business profile */
+  async getBusinessProfile(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+      const businessDto = plainToClass(GetBusinessProfileDto, req.body);
+      
+      const errors = await validate(businessDto);
+      if (errors.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "Validation failed",
+          errors: errors.map(err => Object.values(err.constraints || {})).flat()
+        });
+        return;
+      }
+
+      const businessProfile = await this.whatsappService.getBusinessProfile(userId, businessDto.phoneNumber);
+
+      res.status(200).json({
+        success: true,
+        message: "Business profile retrieved successfully",
+        data: {
+          phoneNumber: businessDto.phoneNumber,
+          businessProfile
+        },
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+  /** ✅ Cleanup session conflicts */
+  async cleanupSession(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+
+      // Force disconnect and cleanup
+      await this.whatsappService.disconnectSession(userId);
+      
+      // Wait a bit then create fresh session
+      setTimeout(async () => {
+        try {
+          await this.whatsappService.createSession(userId);
+        } catch (error) {
+          console.error(`Failed to recreate session for ${userId}:`, error);
+        }
+      }, 5000);
+
+      res.status(200).json({
+        success: true,
+        message: "Session cleanup initiated. New session will be created in 5 seconds.",
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+
+
+  async reStoreSession(req: Request, res: Response): Promise<void> {
+    try {
+      const { userId } = req.params;
+
+      // Force disconnect and cleanup
+      await connectionLogic(userId)
+
+      res.status(200).json({
+        success: true,
+        message: "session done",
       });
     } catch (error: any) {
       res.status(500).json({

@@ -6,6 +6,11 @@ import { Tenant } from "../models/Tenant";
 import { Role } from "../models/Role";
 import { UserRole } from "../models/UserRole";
 import { WhatsAppSession } from "../models/WhatsAppSession";
+import { Message } from "../models/Message";
+import { Template } from "../models/Template";
+import { Campaign } from "../models/Campaign";
+import { Contact } from "../models/Contact";
+import { Group } from "../models/Group";
 
 
 
@@ -20,13 +25,18 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_NAME,
   schema: process.env.DB_SCHEMA || "public", // 👈 Add this line
   synchronize: false,
-  logging: true,
+  logging: false,
   entities: [
     Tenant, 
     User, 
     Role, 
     UserRole,
-    WhatsAppSession
+    WhatsAppSession,
+    Message,
+    Template,
+    Campaign,
+    Contact,
+    Group
   ],
   migrations: ["src/migrations/*.ts"],
 });

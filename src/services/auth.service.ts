@@ -2,7 +2,7 @@ import * as bcrypt from 'bcrypt';
 import { AppDataSource } from '../config/data-source';
 import { User } from '../models/User';
 import { Tenant } from '../models/Tenant';
-import { LoginDto, RegisterDto } from '../dtos/auth.dto';
+import { LoginDto, RegisterDto } from '../dtos';
 import { AuthResponse } from '../interfaces/auth.interface';
 import jwt, { Secret } from "jsonwebtoken";
 
